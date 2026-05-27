@@ -5,14 +5,13 @@ import {
   TouchableOpacity,
   Modal,
   FlatList,
-  Platform,
   StyleSheet,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DatePickerModal from '../../../src/components/DatePickerModal';
 import ScreenWrapper from '../../../src/components/ScreenWrapper';
 import SectionLabel from '../../../src/components/SectionLabel';
 import InputField from '../../../src/components/InputField';
@@ -466,45 +465,14 @@ export default function EditDealScreen() {
         </View>
       </Modal>
 
-      <Modal
+      <DatePickerModal
         visible={datePickerVisible}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setDatePickerVisible(false)}
-      >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Follow-Up Date</Text>
-            <TouchableOpacity
-              onPress={() => setDatePickerVisible(false)}
-              style={styles.modalClose}
-              accessibilityLabel="Close"
-              accessibilityRole="button"
-            >
-              <Ionicons name="close" size={24} color={Colors.text} />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.datePickerContainer}>
-            <DateTimePicker
-              value={form.followUpDate ? new Date(form.followUpDate) : new Date()}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              onChange={(_event, selectedDate) => {
-                if (selectedDate) {
-                  update('followUpDate', selectedDate.toISOString());
-                }
-              }}
-              themeVariant="dark"
-              accessibilityLabel="Select follow-up date"
-            />
-            <PrimaryButton
-              label="Done"
-              onPress={() => setDatePickerVisible(false)}
-              accessibilityLabel="Confirm date"
-            />
-          </View>
-        </View>
-      </Modal>
+        value={form.followUpDate ? new Date(form.followUpDate) : new Date()}
+        onClose={() => setDatePickerVisible(false)}
+        onChange={(selectedDate) => {
+          update('followUpDate', selectedDate.toISOString());
+        }}
+      />
     </View>
   );
 }
@@ -598,8 +566,4 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   modalItemText: { ...Typography.body, color: Colors.text },
-  datePickerContainer: {
-    padding: Layout.screenPadding,
-    gap: Layout.lg,
-  },
 });
